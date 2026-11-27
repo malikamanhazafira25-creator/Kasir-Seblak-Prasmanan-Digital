@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasir Seblak Prasmanan</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#fff7f0;color:#38251f;
+}
+header{
+ background:#a52d20;color:white;
+ padding:22px;text-align:center;
+}
+header h1{margin:0;font-size:27px}
+header p{margin:7px 0 0}
+nav{
+ display:flex;justify-content:center;gap:10px;
+ padding:12px;background:white;flex-wrap:wrap;
+}
+button{
+ border:0;border-radius:9px;padding:11px 15px;
+ cursor:pointer;font-weight:bold;
+}
+nav button{background:#f4e3d8;color:#7c2b1d}
+nav button:hover,.active{background:#a52d20!important;color:white!important}
+.container{max-width:1100px;margin:20px auto;padding:12px}
+.panel{
+ background:white;border-radius:14px;padding:18px;
+ margin-bottom:18px;box-shadow:0 3px 12px #0000000c;
+}
+h2{color:#a52d20;margin-top:0}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:12px;
+}
+.item{
+ border:1px solid #f0d6c9;border-radius:12px;
+ padding:14px;text-align:center;
+}
+.item .emoji{font-size:30px}
+.item h3{margin:8px 0}
+.item p{margin:5px;color:#a52d20;font-weight:bold}
+.item button{background:#a52d20;color:white;width:100%}
+input,select{
+ padding:11px;border:1px solid #e5c8ba;
+ border-radius:8px;width:100%;margin:6px 0 12px;
+ background:white;
+}
+label{font-weight:bold;font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:11px;text-align:left;border-bottom:1px solid #eee}
+th{background:#fff0e7}
+.total{
+ font-size:22px;color:#a52d20;font-weight:bold;
+ margin:15px 0;
+}
+.action{background:#a52d20;color:white;width:100%;margin-top:8px}
+.secondary{background:#f3e5dd;color:#7d3022}
+.danger{background:#ffe3df;color:#b32c20}
+.small{padding:6px 10px}
+.hidden{display:none}
+.stat{
+ background:#fff0e7;padding:16px;border-radius:12px;
+}
+.stat strong{font-size:23px;display:block;margin-top:8px}
+footer{text-align:center;color:#98796e;padding:20px}
+@media(max-width:550px){
+ .row{grid-template-columns:1fr}
+ table{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>🌶️ SEBLAK PRASMANAN</h1>
+ <p>Pedasnya Bebas, Pilih Topping Sesukamu!</p>
+</header>
+
+<nav>
+ <button class="active" onclick="halaman('kasir',this)">Kasir</button>
+ <button onclick="halaman('laporan',this)">Laporan</button>
+ <button onclick="halaman('menu',this)">Kelola Menu</button>
+</nav>
+
+<div class="container">
+
+<section id="kasir">
+ <div class="panel">
+  <h2>🍜 Detail Pesanan</h2>
+  <div class="row">
+   <div>
+    <label>Nama Pelanggan</label>
+    <input id="nama" placeholder="Nama pelanggan">
+   </div>
+   <div>
+    <label>Level Pedas</label>
+    <select id="pedas">
+     <option>Level 0</option>
+     <option>Level 1</option>
+     <option>Level 2</option>
+     <option>Level 3</option>
+     <option>Level 4</option>
+     <option>Level 5</option>
+    </select>
+   </div>
+  </div>
+  <label>Jenis Kuah</label>
+  <select id="kuah">
+   <option>Kuah Original</option>
+   <option>Kuah Seblak Jeletot</option>
+   <option>Kuah Nyemek</option>
+   <option>Kuah Creamy</option>
+  </select>
+ </div>
+
+ <div class="panel">
+  <h2>🥘 Pilih Topping</h2>
+  <div class="grid" id="daftarMenu"></div>
+ </div>
+
+ <div class="panel">
+  <h2>🛒 Keranjang Belanja</h2>
+  <table>
+   <thead><tr><th>Menu</th><th>Harga</th><th>Jumlah</th><th>Aksi</th></tr></thead>
+   <tbody id="keranjang"></tbody>
+  </table>
+  <div class="total">Total: <span id="total">Rp0</span></div>
+  <label>Uang Pembayaran</label>
+  <input type="number" id="bayar" placeholder="Masukkan uang pelanggan" oninput="hitungKembali()">
+  <p>Kembalian: <b id="kembalian">Rp0</b></p>
+  <button class="action" onclick="selesaikan()">💳 Selesaikan Pembayaran</button>
+  <button class="action secondary" onclick="resetKeranjang()">Reset Keranjang</button>
+ </div>
+</section>
+
+<section id="laporan" class="hidden">
+ <div class="panel">
+  <h2>📊 Laporan Penjualan</h2>
+  <div class="grid">
+   <div class="stat">Total Transaksi<strong id="jTrans">0</strong></div>
+   <div class="stat">Pendapatan<strong id="pendapatan">Rp0</strong></div>
+  </div>
+  <h3>Riwayat Transaksi</h3>
+  <table>
+   <thead><tr><th>Waktu</th><th>Pelanggan</th><th>Total</th></tr></thead>
+   <tbody id="riwayat"></tbody>
+  </table>
+  <button class="action danger" onclick="hapusRiwayat()">Hapus Riwayat</button>
+ </div>
+</section>
+
+<section id="menu" class="hidden">
+ <div class="panel">
+  <h2>⚙️ Kelola Menu</h2>
+  <label>Nama topping</label>
+  <input id="namaMenu" placeholder="Contoh: Dumpling">
+  <label>Harga topping</label>
+  <input id="hargaMenu" type="number" placeholder="Contoh: 3000">
+  <button class="action" onclick="tambahMenu()">+ Tambah Menu</button>
+  <div id="kelolaMenu"></div>
+ </div>
+</section>
+
+</div>
+<footer>© 2026 Seblak Prasmanan | Aplikasi Kasir</footer>
+
+<script>
+const awalMenu=[
+ ["Kerupuk",2000,"🥨"],
+ ["Makaroni",2000,"🍝"],
+ ["Mie",3000,"🍜"],
+ ["Ceker",4000,"🍗"],
+ ["Bakso",3000,"🍡"],
+ ["Sosis",3000,"🌭"],
+ ["Dumpling",4000,"🥟"],
+ ["Otak-otak",3000,"🍢"],
+ ["Telur",3000,"🥚"],
+ ["Sayap Ayam",5000,"🍗"],
+ ["Tulang",5000,"🦴"],
+ ["Cuanki",3000,"🍥"],
+ ["Kwetiau",3000,"🍜"],
+ ["Seblak Seafood",5000,"🦐"],
+ ["Jamur",3000,"🍄"],
+ ["Tahu",2000,"🧈"]
+];
+
+let menu=JSON.parse(localStorage.getItem("menuSeblak"))||awalMenu;
+let cart={};
+let transaksi=JSON.parse(localStorage.getItem("transaksiSeblak"))||[];
+
+function rupiah(n){
+ return "Rp"+Number(n).toLocaleString("id-ID");
+}
+function simpanMenu(){
+ localStorage.setItem("menuSeblak",JSON.stringify(menu));
+}
+function tampilMenu(){
+ document.getElementById("daftarMenu").innerHTML=menu.map((m,i)=>`
+ <div class="item">
+ <div class="emoji">${m[2]||"🍜"}</div>
+ <h3>${m[0]}</h3>
+ <p>${rupiah(m[1])}</p>
+ <button onclick="tambah(${i})">+ Tambah</button>
+ </div>`).join("");
+ tampilKelola();
+}
+function tambah(i){
+ cart[i]=(cart[i]||0)+1;
+ tampilCart();
+}
+function ubah(i,n){
+ cart[i]+=n;
+ if(cart[i]<=0)delete cart[i];
+ tampilCart();
+}
+function totalHarga(){
+ return Object.keys(cart).reduce((s,i)=>s+menu[i][1]*cart[i],0);
+}
+function tampilCart(){
+ document.getElementById("keranjang").innerHTML=
+ Object.keys(cart).map(i=>`
+ <tr>
+ <td>${menu[i][0]}</td>
+ <td>${rupiah(menu[i][1])}</td>
+ <td>${cart[i]}</td>
+ <td>
+ <button class="secondary small" onclick="ubah(${i},-1)">−</button>
+ <button class="secondary small" onclick="ubah(${i},1)">+</button>
+ </td>
+ </tr>`).join("")||'<tr><td colspan="4">Belum ada topping dipilih.</td></tr>';
+ document.getElementById("total").textContent=rupiah(totalHarga());
+ hitungKembali();
+}
+function hitungKembali(){
+ let bayar=Number(document.getElementById("bayar").value)||0;
+ let kembali=bayar-totalHarga();
+ document.getElementById("kembalian").textContent=
+ rupiah(Math.max(0,kembali));
+}
+function resetKeranjang(){
+ cart={};
+ document.getElementById("bayar").value="";
+ tampilCart();
+}
+function selesaikan(){
+ let total=totalHarga();
+ let bayar=Number(document.getElementById("bayar").value);
+ if(total<=0)return alert("Pilih topping terlebih dahulu!");
+ if(bayar<total)return alert("Uang pembayaran belum cukup!");
+ let data={
+ waktu:new Date().toLocaleString("id-ID"),
+ nama:document.getElementById("nama").value||"Pelanggan",
+ total:total,
+ bayar:bayar,
+ kembali:bayar-total,
+ pedas:document.getElementById("pedas").value,
+ kuah:document.getElementById("kuah").value,
+ item:Object.keys(cart).map(i=>({
+ nama:menu[i][0],harga:menu[i][1],jumlah:cart[i]
+ }))
+ };
+ transaksi.push(data);
+ localStorage.setItem("transaksiSeblak",JSON.stringify(transaksi));
+ cetakStruk(data);
+ resetKeranjang();
+ document.getElementById("nama").value="";
+ tampilLaporan();
+}
+function cetakStruk(d){
+ let isi=d.item.map(x=>
+ `<tr><td>${x.nama} x${x.jumlah}</td><td>${rupiah(x.harga*x.jumlah)}</td></tr>`
+ ).join("");
+ let w=window.open("","_blank","width=350,height=600");
+ if(!w)return alert("Izinkan pop-up untuk mencetak struk.");
+ w.document.write(`
+ <html><head><title>Struk Seblak</title>
+ <style>body{font-family:monospace;padding:15px}
+ table{width:100%}td{padding:5px 0}
+ .center{text-align:center}hr{border-top:1px dashed}
+ </style></head><body>
+ <div class="center"><h2>SEBLAK PRASMANAN</h2>
+ <p>Terima kasih sudah membeli!</p></div>
+ <hr>
+ <p>${d.waktu}<br>Nama: ${d.nama}<br>${d.pedas}<br>${d.kuah}</p>
+ <hr><table>${isi}</table><hr>
+ <p>Total: ${rupiah(d.total)}<br>
+ Bayar: ${rupiah(d.bayar)}<br>
+ Kembali: ${rupiah(d.kembali)}</p>
+ <hr><div class="center">Selamat Menikmati ❤️</div>
+ <script>window.onload=()=>window.print();<\/script>
+ </body></html>`);
+ w.document.close();
+}
+function tambahMenu(){
+ let nama=document.getElementById("namaMenu").value.trim();
+ let harga=Number(document.getElementById("hargaMenu").value);
+ if(!nama||harga<=0)return alert("Isi nama dan harga dengan benar!");
+ menu.push([nama,harga,"🍜"]);
+ simpanMenu();
+ tampilMenu();
+ document.getElementById("namaMenu").value="";
+ document.getElementById("hargaMenu").value="";
+}
+function tampilKelola(){
+ document.getElementById("kelolaMenu").innerHTML=
+ "<h3>Daftar Menu</h3>"+menu.map((m,i)=>`
+ <p>${m[0]} — ${rupiah(m[1])}
+ <button class="danger small" onclick="hapusMenu(${i})">Hapus</button></p>`
+ ).join("");
+}
+function hapusMenu(i){
+ if(!confirm("Hapus menu ini?"))return;
+ delete cart[i];
+ menu.splice(i,1);
+ cart={};
+ simpanMenu();
+ tampilMenu();
+ tampilCart();
+}
+function tampilLaporan(){
+ document.getElementById("jTrans").textContent=transaksi.length;
+ document.getElementById("pendapatan").textContent=
+ rupiah(transaksi.reduce((s,t)=>s+t.total,0));
+ document.getElementById("riwayat").innerHTML=
+ transaksi.slice().reverse().map(t=>`
+ <tr><td>${t.waktu}</td><td>${t.nama}</td>
+ <td>${rupiah(t.total)}</td></tr>`
+ ).join("")||'<tr><td colspan="3">Belum ada transaksi.</td></tr>';
+}
+function hapusRiwayat(){
+ if(!confirm("Yakin ingin menghapus semua riwayat?"))return;
+ transaksi=[];
+ localStorage.removeItem("transaksiSeblak");
+ tampilLaporan();
+}
+function halaman(id,tombol){
+ document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ tombol.classList.add("active");
+ if(id==="laporan")tampilLaporan();
+}
+tampilMenu();
+tampilCart();
+tampilLaporan();
+</script>
+</body>
+</html>
